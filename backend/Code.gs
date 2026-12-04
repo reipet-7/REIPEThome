@@ -1,7 +1,6 @@
 /**
- * REI PET HOME — estrutura inicial do banco Google Planilhas.
- * Execute initializeReiPet() no editor do Google Apps Script da conta REI PET.
- * Esta etapa cria as abas; ainda não publica uma API nem conecta o frontend.
+ * REI PET HOME — banco de dados e serviços internos.
+ * Não publique como aplicativo da Web nesta etapa.
  */
 const REI_PET_SHEETS = {
   Products: ['id','name','unit','active','minimum_stock','sale_price','created_at','updated_at'],
@@ -17,37 +16,99 @@ const REI_PET_SHEETS = {
   AuditLog: ['id','occurred_at','actor_email','action','entity_type','entity_id','details_json'],
   Settings: ['key','value','updated_at']
 };
+
 function initializeReiPet() {
-  const props=PropertiesService.getScriptProperties();
-  let id=props.getProperty('REI_PET_SPREADSHEET_ID');
-  let ss=id?SpreadsheetApp.openById(id):SpreadsheetApp.create('REI PET HOME — Banco de Dados');
-  if(!id){id=ss.getId();props.setProperty('REI_PET_SPREADSHEET_ID',id);}
-  Object.keys(REI_PET_SHEETS).forEach(function(name){
-    let sh=ss.getSheetByName(name);if(!sh)sh=ss.insertSheet(name);
-    const headers=REI_PET_SHEETS[name];
-    if(sh.getLastRow()===0)sh.getRange(1,1,1,headers.length).setValues([headers]);
+  const props = PropertiesService.getScriptProperties();
+  let id = props.getProperty('REI_PET_SPREADSHEET_ID');
+  let ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('REI PET HOME — Banco de Dados');
+  if (!id) {
+    id = ss.getId();
+    props.setProperty('REI_PET_SPREADSHEET_ID', id);
+  }
+  Object.keys(REI_PET_SHEETS).forEach(function(name) {
+    let sh = ss.getSheetByName(name);
+    if (!sh) sh = ss.insertSheet(name);
+    const headers = REI_PET_SHEETS[name];
+    if (sh.getLastRow() === 0) sh.getRange(1, 1, 1, headers.length).setValues([headers]);
     sh.setFrozenRows(1);
-    sh.getRange(1,1,1,headers.length).setFontWeight('bold').setBackground('#183b32').setFontColor('#ffffff');
-    sh.autoResizeColumns(1,headers.length);
+    sh.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#183b32').setFontColor('#ffffff');
+    sh.autoResizeColumns(1, headers.length);
   });
-  const email=Session.getEffectiveUser().getEmail();
-  if(email){
-    const users=ss.getSheetByName('Users'), rows=users.getDataRange().getValues();
-    if(!rows.slice(1).some(r=>String(r[0]).toLowerCase()===email.toLowerCase()))
-      users.appendRow([email,'Administrador REI PET','owner',true,new Date(),new Date()]);
-    props.setProperty('REI_PET_ADMIN_EMAIL',email);
+  const email = Session.getEffectiveUser().getEmail();
+  if (email) {
+    const users = ss.getSheetByName('Users');
+    const rows = users.getDataRange().getValues();
+    if (!rows.slice(1).some(function(r) { return String(r[0]).toLowerCase() === email.toLowerCase(); })) {
+      users.appendRow([email, 'Administrador REI PET', 'owner', true, new Date(), new Date()]);
+    }
+    props.setProperty('REI_PET_ADMIN_EMAIL', email);
   }
-  const settings=ss.getSheetByName('Settings');
-  if(settings.getLastRow()<2){
-    settings.appendRow(['database_version','1',new Date()]);
-    settings.appendRow(['timezone','America/Recife',new Date()]);
-    settings.appendRow(['currency','BRL',new Date()]);
+  const settings = ss.getSheetByName('Settings');
+  if (settings.getLastRow() < 2) {
+    settings.appendRow(['database_version', '1', new Date()]);
+    settings.appendRow(['timezone', 'America/Recife', new Date()]);
+    settings.appendRow(['currency', 'BRL', new Date()]);
   }
-  return {message:'Estrutura inicial criada.',spreadsheetName:ss.getName(),spreadsheetUrl:ss.getUrl(),tabsCreated:Object.keys(REI_PET_SHEETS)};
+  return {message: 'Estrutura inicial criada.', spreadsheetName: ss.getName(), spreadsheetUrl: ss.getUrl(), tabsCreated: Object.keys(REI_PET_SHEETS)};
 }
-function getReiPetDatabaseInfo(){
-  const id=PropertiesService.getScriptProperties().getProperty('REI_PET_SPREADSHEET_ID');
-  if(!id)throw new Error('Banco ainda não inicializado. Execute initializeReiPet().');
-  const ss=SpreadsheetApp.openById(id);
-  return {name:ss.getName(),url:ss.getUrl(),sheets:ss.getSheets().map(s=>s.getName())};
+
+function getReiPetDatabaseInfo() {
+  const id = PropertiesService.getScriptProperties().getProperty('REI_PET_SPREADSHEET_ID');
+  if (!id) throw new Error('Banco ainda não inicializado. Execute initializeReiPet().');
+  const ss = SpreadsheetApp.openById(id);
+  return {name: ss.getName(), url: ss.getUrl(), sheets: ss.getSheets().map(function(sh) { return sh.getName(); })};
+}
+
+/** Serviços internos: serão chamados pelo aplicativo após configurarmos a autenticação. */
+function reiPetListProducts() {
+  const ss = reiPetOpenDatabase_();
+  const sh = ss.getSheetByName('Products');
+  const values = sh.getDataRange().getValues();
+  if (values.length < 2) return [];
+  const headers = values[0];
+  return values.slice(1).filter(function(row) { return row[0]; }).map(function(row) {
+    const item = {};
+    headers.forEach(function(key, index) { item[key] = row[index]; });
+    return item;
+  });
+}
+
+function reiPetCreateProduct(product) {
+  if (!product || !String(product.name || '').trim()) throw new Error('Informe o nome do produto.');
+  const allowedUnits = ['un', 'kg', 'saco'];
+  const unit = String(product.unit || 'un').toLowerCase();
+  if (allowedUnits.indexOf(unit) === -1) throw new Error('Unidade inválida. Use un, kg ou saco.');
+  const minimumStock = Number(product.minimum_stock || 0);
+  const salePrice = Number(product.sale_price || 0);
+  if (!Number.isFinite(minimumStock) || minimumStock < 0 || !Number.isFinite(salePrice) || salePrice < 0) {
+    throw new Error('Estoque mínimo e preço devem ser números iguais ou maiores que zero.');
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = reiPetOpenDatabase_().getSheetByName('Products');
+    const now = new Date();
+    const record = [Utilities.getUuid(), String(product.name).trim(), unit, true, minimumStock, salePrice, now, now];
+    sh.appendRow(record);
+    reiPetAudit_('CREATE', 'Product', record[0], {name: record[1], unit: unit});
+    return {id: record[0], name: record[1], unit: unit, active: true, minimum_stock: minimumStock, sale_price: salePrice};
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function reiPetTestConnection() {
+  const info = getReiPetDatabaseInfo();
+  return {ok: true, database: info.name, sheetCount: info.sheets.length, sheets: info.sheets};
+}
+
+function reiPetOpenDatabase_() {
+  const id = PropertiesService.getScriptProperties().getProperty('REI_PET_SPREADSHEET_ID');
+  if (!id) throw new Error('Banco não inicializado. Execute initializeReiPet().');
+  return SpreadsheetApp.openById(id);
+}
+
+function reiPetAudit_(action, entityType, entityId, details) {
+  const sh = reiPetOpenDatabase_().getSheetByName('AuditLog');
+  sh.appendRow([Utilities.getUuid(), new Date(), Session.getEffectiveUser().getEmail(), action, entityType, entityId, JSON.stringify(details || {})]);
 }
