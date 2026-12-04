@@ -1,17 +1,24 @@
-# Banco de dados REI PET HOME
+# REI PET HOME — primeira integração com Google Planilhas
 
-## Versão inicial — uso individual
+## O que esta etapa faz
+- Abre o REI PET HOME dentro do Google Apps Script.
+- Lista produtos diretamente da aba `Products`.
+- Calcula o estoque somando os lotes da aba `StockLots`.
+- Cadastra produtos e, quando informado, registra o estoque inicial como lote.
+- Grava um registro de auditoria em `AuditLog`.
 
-Esta etapa foi simplificada para uso somente pelo responsável da REI PET.
+## Importante
+- Versão individual, sem funcionários, cargos ou tela de login própria.
+- Na implantação do Apps Script, escolha **Executar como: Eu** e **Quem tem acesso: Somente eu**. Assim, o Google restringe o acesso à sua conta.
+- Não publique com acesso a qualquer pessoa.
+- Ainda não há registro de vendas, despesas, compras ou caixa integrado.
+- Não execute `initializeReiPet` novamente: as 12 abas já foram criadas.
 
-- Não há cadastro de funcionários, cargos ou permissões.
-- Não há tela de login no aplicativo nesta versão.
-- Mantenha o projeto Apps Script e a planilha restritos à conta Google empresarial da REI PET.
-- A aba `Users` foi mantida na planilha existente para não apagar nem alterar a estrutura já criada; ela não é usada nesta versão.
-- O aplicativo ainda não está conectado ao banco. Não use os registros locais do navegador como controle oficial.
+## Atualização do projeto Apps Script
+1. No editor do Apps Script, substitua todo o conteúdo de `Código.gs` pelo arquivo [Code.gs](./Code.gs).
+2. No Apps Script, clique no **+** ao lado de Arquivos e crie um arquivo HTML chamado exatamente `Index`.
+3. Substitua o conteúdo de `Index.html` pelo arquivo [Index.html](./Index.html).
+4. Salve os dois arquivos.
+5. Depois, implante como aplicativo da Web com as opções indicadas acima.
 
-## Banco existente
-
-As 12 abas já criadas devem ser preservadas. **Não execute `initializeReiPet` novamente** durante esta atualização.
-
-Para sincronizar o código, copie o conteúdo de `Code.gs` deste repositório para o arquivo `Código.gs` no Apps Script e salve. A conexão do aplicativo com o banco será construída e testada depois.
+O site GitHub Pages continua sendo apenas uma versão de interface de demonstração. A versão conectada ao Google Planilhas será aberta pelo endereço gerado na implantação do Apps Script.
