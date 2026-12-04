@@ -1,1 +1,18 @@
-{"name":"REI PET HOME","short_name":"REI PET","start_url":"./","display":"standalone","background_color":"#f5f7f5","theme_color":"#173c2c","description":"Gestão da REI PET"}
+{
+  "name": "REI PET HOME",
+  "short_name": "REI PET",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#155EEF",
+  "theme_color": "#155EEF",
+  "description": "Gestão da REI PET",
+  "icons": [
+    {
+      "src": "icons/rei-pet-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
