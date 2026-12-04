@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#155EEF"/><stop offset="1" stop-color="#073B9A"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFE58A"/><stop offset="1" stop-color="#D99A18"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="256" cy="286" r="174" fill="#fff" opacity=".08"/>
+<!-- friendly dog mascot -->
+<path d="M145 250 Q102 190 111 140 Q167 148 196 196 Q256 165 316 196 Q345 148 401 140 Q410 190 367 250 L377 330 Q370 411 256 420 Q142 411 135 330Z" fill="#FFF8EA"/>
+<path d="M145 246 Q112 207 127 170 Q163 181 184 219Z" fill="#C9824B"/>
+<path d="M367 246 Q400 207 385 170 Q349 181 328 219Z" fill="#C9824B"/>
+<ellipse cx="207" cy="292" rx="13" ry="18" fill="#17345F"/><ellipse cx="305" cy="292" rx="13" ry="18" fill="#17345F"/>
+<ellipse cx="256" cy="333" rx="29" ry="21" fill="#26364F"/><path d="M256 352 Q242 373 226 359 M256 352 Q270 373 286 359" fill="none" stroke="#26364F" stroke-width="8" stroke-linecap="round"/>
+<circle cx="183" cy="326" r="15" fill="#F2A3A0" opacity=".7"/><circle cx="329" cy="326" r="15" fill="#F2A3A0" opacity=".7"/>
+<!-- gold crown -->
+<path d="M145 157 L125 73 L203 119 L256 48 L309 119 L387 73 L367 157Z" fill="url(#gold)" stroke="#FFF0B2" stroke-width="9" stroke-linejoin="round"/>
+<rect x="145" y="151" width="222" height="35" rx="12" fill="url(#gold)" stroke="#FFF0B2" stroke-width="8"/>
+<circle cx="125" cy="73" r="13" fill="#FFF0B2"/><circle cx="256" cy="48" r="13" fill="#FFF0B2"/><circle cx="387" cy="73" r="13" fill="#FFF0B2"/>
+</svg>
