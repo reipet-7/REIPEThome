@@ -1,10 +1,17 @@
 # Banco de dados REI PET HOME
 
-1. Entre no Google com a conta empresarial da REI PET.
-2. Abra https://script.google.com e crie um projeto.
-3. Copie o conteúdo de `Code.gs` deste repositório para o editor.
-4. Salve e selecione a função `initializeReiPet`.
-5. Clique em Executar e autorize o acesso ao Google Sheets.
-6. Confira o link da planilha no registro de execução.
+## Versão inicial — uso individual
 
-A função cria 12 abas estruturadas. Ainda não publica uma API e não conecta o frontend. Não compartilhe o projeto ou a planilha publicamente.
+Esta etapa foi simplificada para uso somente pelo responsável da REI PET.
+
+- Não há cadastro de funcionários, cargos ou permissões.
+- Não há tela de login no aplicativo nesta versão.
+- Mantenha o projeto Apps Script e a planilha restritos à conta Google empresarial da REI PET.
+- A aba `Users` foi mantida na planilha existente para não apagar nem alterar a estrutura já criada; ela não é usada nesta versão.
+- O aplicativo ainda não está conectado ao banco. Não use os registros locais do navegador como controle oficial.
+
+## Banco existente
+
+As 12 abas já criadas devem ser preservadas. **Não execute `initializeReiPet` novamente** durante esta atualização.
+
+Para sincronizar o código, copie o conteúdo de `Code.gs` deste repositório para o arquivo `Código.gs` no Apps Script e salve. A conexão do aplicativo com o banco será construída e testada depois.
