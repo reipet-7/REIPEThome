@@ -1,17 +1,16 @@
 # REI PET HOME
 
-Aplicativo web progressivo para gestão da REI PET.
+Sistema de gestão da REI PET em desenvolvimento, com Google Planilhas como banco de dados.
 
-## Estrutura atual
-- Interface responsiva e navegação entre painel, vendas, produtos, despesas e histórico.
-- Protótipo salva registros no armazenamento local do navegador.
-- Backend inicial Google Apps Script em `backend/Code.gs`, que cria a estrutura de 12 abas no Google Sheets.
+## Versão conectada em construção
+A primeira etapa de integração está em `backend/`:
+- `Code.gs`: funções do Apps Script para consultar e cadastrar produtos e registrar estoque inicial.
+- `Index.html`: interface hospedada pelo Apps Script e conectada ao banco por `google.script.run`.
 
-## Limitações importantes
-O protótipo ainda não tem autenticação real, sincronização multiusuário, API publicada, fila offline sincronizada, cálculo FIFO, caixa completo ou auditoria aplicada. Não usar como sistema oficial de caixa/estoque até concluir backend e testes.
+Consulte [backend/README.md](./backend/README.md) para sincronizar os arquivos e implantar com acesso restrito à conta Google da REI PET.
 
-## Publicar
-GitHub → Settings → Pages → Deploy from a branch → main → /(root).
+## Atenção
+O endereço GitHub Pages ainda serve o protótipo antigo, que guarda dados somente no navegador. **Não use o protótipo do GitHub Pages como registro oficial.** A versão conectada ao Google Planilhas só estará disponível depois de copiar os dois arquivos para o Apps Script e concluir a implantação privada.
 
 ## Banco de dados
-Leia `backend/README.md`. Use somente a conta Google empresarial da REI PET para criar e autorizar o Apps Script e a planilha.
+As 12 abas existentes devem ser preservadas. Não execute novamente `initializeReiPet`.
