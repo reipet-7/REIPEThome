@@ -152,7 +152,7 @@ function reiPetSaveUser(email, displayName, role) {
   email = String(email || '').trim().toLowerCase();
   displayName = String(displayName || '').trim();
   role = String(role || '').trim().toLowerCase();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('Informe um e-mail válido.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Informe um e-mail válido.');
   if (!displayName) throw new Error('Informe o nome do funcionário.');
   if (REI_PET_ROLES.indexOf(role) === -1 || role === 'owner') {
     throw new Error('Perfil inválido. O perfil administrador só pode ser atribuído manualmente pelo responsável principal.');
