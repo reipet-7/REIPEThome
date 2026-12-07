@@ -70,7 +70,7 @@ function reiPetCreateSale(p) {
     const email=Session.getActiveUser().getEmail() || Session.getEffectiveUser().getEmail() || '';
     ss.getSheetByName('Sales').appendRow([saleId,now,email,payment,total,0,total,'completed',String(p.offline_id||''),now]);
     ss.getSheetByName('SaleItems').appendRow([itemId,saleId,String(product[0]),String(product[1]),qty,String(product[2]),unitPrice,total,costTotal]);
-    ss.getSheetByName('CashMovements').appendRow([Utilities.getUuid(),'','', 'SALE', 'Venda: '+String(product[1]),payment,total,saleId,email]);
+    ss.getSheetByName('CashMovements').appendRow([Utilities.getUuid(),' ',now,'SALE','Venda: '+String(product[1]),payment,total,saleId,email]);
     reiPetAudit_('CREATE','Sale',saleId,{product:String(product[1]),quantity:qty,total,payment});
     return {id:saleId,product:String(product[1]),quantity:qty,total,stock:Number((available-qty).toFixed(3))};
   } finally { lock.releaseLock(); }
@@ -85,7 +85,7 @@ function reiPetCreateExpense(p) {
     const ss=reiPetOpenDatabase_(), now=new Date(), id=Utilities.getUuid();
     const email=Session.getActiveUser().getEmail() || Session.getEffectiveUser().getEmail() || '';
     ss.getSheetByName('Expenses').appendRow([id,now,email,String(p.description).trim(),String(p.category||'Geral'),payment,amount,'completed',now]);
-    ss.getSheetByName('CashMovements').appendRow([Utilities.getUuid(),'','', 'EXPENSE',String(p.description).trim(),payment,-amount,id,email]);
+    ss.getSheetByName('CashMovements').appendRow([Utilities.getUuid(),' ',now,'EXPENSE',String(p.description).trim(),payment,-amount,id,email]);
     reiPetAudit_('CREATE','Expense',id,{description:p.description,amount,payment});
     return {id,description:String(p.description).trim(),amount};
   } finally { lock.releaseLock(); }
