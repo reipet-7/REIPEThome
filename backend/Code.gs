@@ -55,21 +55,35 @@ function reiPetCreateSale(p) {
     const product = productRows.slice(1).find(r => String(r[0]) === String(p.product_id) && r[3] !== false);
     if (!product) throw new Error('Produto não encontrado ou inativo.');
     const lotsSh = ss.getSheetByName('StockLots'), lots = lotsSh.getDataRange().getValues();
+    // FIFO real: consome primeiro os lotes mais antigos pela data de recebimento.
     const candidates = [];
-    for (let i=1;i<lots.length;i++) if (String(lots[i][1]) === String(p.product_id) && Number(lots[i][4]) > 0) candidates.push({row:i+1,remaining:Number(lots[i][4]),cost:Number(lots[i][5])||0});
+    for (let i=1;i<lots.length;i++) {
+      if (String(lots[i][1]) === String(p.product_id) && Number(lots[i][4]) > 0) {
+        const received = lots[i][6] instanceof Date ? lots[i][6].getTime() : (new Date(lots[i][6]).getTime() || 0);
+        candidates.push({row:i+1,remaining:Number(lots[i][4]),cost:Number(lots[i][5])||0,received});
+      }
+    }
+    candidates.sort((a,b)=>a.received-b.received || a.row-b.row);
     const available = candidates.reduce((a,x)=>a+x.remaining,0);
-    if (qty > available + 0.000001) throw new Error('Estoque insuficiente. Disponível: '+available+' '+product[2]+'.');
+    if (qty > available + 0.000001) throw new Error('Estoque insuficiente. Disponível: '+Number(available.toFixed(3))+' '+product[2]+'.');
+
+    // Calcula todas as baixas antes de gravar, para não alterar estoque durante a validação.
     let needed=qty, costTotal=0;
+    const deductions=[];
     candidates.forEach(lot=>{
-      if (needed <= 0) return;
+      if (needed <= 0.0000001) return;
       const take=Math.min(needed,lot.remaining);
-      lotsSh.getRange(lot.row,5).setValue(Number((lot.remaining-take).toFixed(3)));
-      costTotal += take*lot.cost; needed -= take;
+      deductions.push({row:lot.row,newRemaining:Number(Math.max(0,lot.remaining-take).toFixed(3))});
+      costTotal += take*lot.cost;
+      needed=Number((needed-take).toFixed(6));
     });
+    if (needed > 0.000001) throw new Error('Não foi possível calcular a baixa completa do estoque.');
     const now=new Date(), saleId=Utilities.getUuid(), itemId=Utilities.getUuid(), total=Number((qty*unitPrice).toFixed(2));
     const email=Session.getActiveUser().getEmail() || Session.getEffectiveUser().getEmail() || '';
     ss.getSheetByName('Sales').appendRow([saleId,now,email,payment,total,0,total,'completed',String(p.offline_id||''),now]);
     ss.getSheetByName('SaleItems').appendRow([itemId,saleId,String(product[0]),String(product[1]),qty,String(product[2]),unitPrice,total,costTotal]);
+    // Só aplica a baixa depois de validar estoque e registrar a venda.
+    deductions.forEach(d=>lotsSh.getRange(d.row,5).setValue(d.newRemaining));
     ss.getSheetByName('CashMovements').appendRow([Utilities.getUuid(),' ',now,'SALE','Venda: '+String(product[1]),payment,total,saleId,email]);
     reiPetAudit_('CREATE','Sale',saleId,{product:String(product[1]),quantity:qty,total,payment});
     return {id:saleId,product:String(product[1]),quantity:qty,total,stock:Number((available-qty).toFixed(3))};
